@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quaver: Heron Edition Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Lexend:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120a24; --panel:#1c1236; --panel2:#251847; --line:#3a2a66;
+  --text:#f2eefc; --muted:#b7aed3; --cyan:#3ee6ff; --magenta:#ff4fd8; --yellow:#ffd84a;
+  --green:#5dff9b; --red:#ff5a6e; --radius:14px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 Lexend,system-ui,sans-serif;
+  background-image:radial-gradient(circle at 15% 0%,#2a1460 0,transparent 45%),radial-gradient(circle at 100% 30%,#1a0f45 0,transparent 40%)}
+a{color:var(--cyan)}
+h1,h2,h3{font-family:"Chakra Petch",Lexend,sans-serif;line-height:1.15;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+header{padding:28px 0 18px}
+.brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;flex:none}
+h1{font-size:clamp(28px,6vw,44px);letter-spacing:.5px}
+h1 span{color:var(--cyan);text-shadow:0 0 18px rgba(62,230,255,.5)}
+.tag{color:var(--muted);margin:6px 0 0}
+nav{position:sticky;top:0;z-index:5;background:rgba(18,10,36,.92);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 16px}
+nav a{white-space:nowrap;text-decoration:none;color:var(--text);padding:7px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px}
+nav a:hover{border-color:var(--cyan)}
+nav a.boardbtn{background:var(--yellow);color:#120a24;border-color:var(--yellow);font-weight:700}
+#boardView{display:none} body.show-board #boardView{display:block} body.show-board main, body.show-board footer{display:none}
+#boardView iframe{display:block;width:100%;height:calc(100vh - 60px);border:0;background:var(--bg)}
+section{padding:28px 0 8px}
+h2{font-size:26px;margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 15px Lexend,sans-serif;padding:10px 16px;border-radius:10px;border:0;cursor:pointer;text-decoration:none;color:#120a24;background:var(--cyan)}
+.btn.y{background:var(--yellow)} .btn.m{background:var(--magenta)} .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn:hover{filter:brightness(1.1)}
+.rules li{margin:6px 0}
+.rules b{color:var(--yellow)}
+.big-rule{font:700 20px "Chakra Petch",sans-serif;color:var(--red);margin:0 0 8px}
+.prog{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar{flex:1;min-width:200px;height:14px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--magenta));transition:width .4s}
+.rank{font:700 18px "Chakra Petch";color:var(--yellow)}
+.pts{color:var(--muted)}
+.ranks{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rk{padding:6px 10px;border-radius:8px;border:1px dashed var(--line);color:var(--muted);font-size:14px}
+.rk.on{border-style:solid;border-color:var(--yellow);color:var(--yellow)}
+.day{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:26px 0 10px}
+.day h3{font-size:22px}
+.day .sub{color:var(--muted);font-size:14px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:3px 8px;border-radius:99px;margin-right:6px;border:1px solid}
+.p-req{color:var(--yellow);border-color:var(--yellow)}
+.p-opt{color:var(--muted);border-color:var(--line)}
+.p-tiny{color:var(--green);border-color:var(--green)}
+.p-short{color:var(--cyan);border-color:var(--cyan)}
+.p-pts{color:var(--magenta);border-color:var(--magenta)}
+.p-clip{color:var(--cyan);border-color:var(--cyan)}
+.ex{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--cyan);border-radius:var(--radius);overflow:hidden}
+.ex.rookie{border-left-color:var(--green)} .ex.builder{border-left-color:var(--cyan)} .ex.designer{border-left-color:var(--magenta)} .ex.boss{border-left-color:var(--yellow)}
+.ex.done{opacity:.72}
+.me{margin:12px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.me select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:15px}
+.me a{color:var(--cyan)}
+.p-ok{color:var(--green);border-color:var(--green)} .p-nw{color:var(--magenta);border-color:var(--magenta)}
+.ex summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.ex summary::-webkit-details-marker{display:none}
+.num{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--panel2);font:700 15px "Chakra Petch"}
+.ex.done .num{background:var(--green);color:#120a24}
+.ex .t{flex:1;min-width:0}
+.ex .t h4{margin:0 0 4px;font:700 18px "Chakra Petch"}
+.chev{color:var(--muted);transition:transform .2s}
+.ex[open] .chev{transform:rotate(90deg)}
+.body{padding:0 16px 16px 68px}
+@media(max-width:600px){.body{padding:0 14px 14px}}
+.meta{font-size:14px;color:var(--muted);margin:0 0 10px}
+.meta b{color:var(--text)}
+.lbl{font:700 13px "Chakra Petch";letter-spacing:1.5px;color:var(--cyan);margin:12px 0 6px}
+.body ol,.body ul{margin:0;padding-left:22px}
+.body li{margin:4px 0}
+.submit{background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px}
+.submit b{color:var(--yellow)}
+.hint{margin-top:10px}
+.hint summary{cursor:pointer;color:var(--muted);font-size:14px;padding:0}
+.hint p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.clip{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b0618}
+.clip img{display:block;width:100%;height:auto}
+.clip figcaption{padding:7px 10px;font-size:13px;color:var(--muted);background:var(--panel2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.riddle{background:var(--panel2);border-radius:8px;padding:8px 10px;margin:6px 0;font-style:italic}
+.diagram{background:#0b0618;border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;overflow-x:auto}
+.diagram svg{display:block;min-width:420px;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:var(--muted);margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tpl{background:var(--panel2);border:1px dashed var(--yellow);border-radius:10px;padding:12px}
+table.lab{border-collapse:collapse;margin-top:6px;font-size:14px}
+table.lab td,table.lab th{border:1px solid var(--line);padding:5px 10px;text-align:left}
+.ch{border-radius:var(--radius);padding:16px;border:1px solid var(--line);background:var(--panel)}
+.ch h4{margin:0 0 6px;font:700 17px "Chakra Petch"}
+.ch.easy h4{color:var(--green)} .ch.med h4{color:var(--cyan)} .ch.hard h4{color:var(--magenta)}
+.ch p{margin:0}
+.ch .pp{font-size:13px;color:var(--muted);margin-top:8px}
+.how li{margin:6px 0}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;font:500 13px Lexend}
+footer{color:var(--muted);font-size:13px;padding:30px 0 40px;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--yellow);color:#120a24;font-weight:700;padding:10px 16px;border-radius:10px;transition:transform .3s;z-index:20}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.risebar{margin:0 auto 16px}
+.risebar .in{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:linear-gradient(100deg,#2a1460,#1c1236 55%);border:1px solid var(--magenta);border-radius:var(--radius);padding:16px 18px;box-shadow:0 0 24px rgba(255,79,216,.18)}
+.risebar .acts{display:flex;width:150px;height:12px;border-radius:99px;overflow:hidden;flex:none}
+.risebar .acts i{display:block;height:100%}
+.risebar .txt{flex:1;min-width:240px}
+.risebar h3{font-size:22px;margin:0 0 4px}
+.risebar p{margin:0;color:var(--muted);font-size:15px}
+.risebar .btns{display:flex;gap:8px;flex-wrap:wrap}
+.risebar .btns a{text-decoration:none;font-weight:700;font-size:14px;padding:9px 14px;border-radius:10px;border:1px solid var(--line);color:var(--text)}
+.risebar .btns a.go{background:var(--magenta);border-color:var(--magenta);color:#120a24}
+.risebar .btns a:hover{border-color:var(--cyan)}
+.risebar .btns a:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+body.show-board .risebar{display:none}
+#rise .today{display:inline-block;font:700 12px "Chakra Petch",sans-serif;letter-spacing:1.5px;background:var(--red);color:#120a24;padding:3px 8px;border-radius:6px;margin-left:8px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#rise .today{animation:none}}
+.risebar .lvid{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.risebar .lvid .lab{font:700 13px "Chakra Petch",sans-serif;letter-spacing:1.5px;color:var(--cyan)}
+.risebar .lvid code{font:700 26px "Chakra Petch",sans-serif;letter-spacing:3px;color:var(--yellow);background:#0b0618;border:1px solid var(--yellow);border-radius:10px;padding:2px 12px}
+.risebar .lvid button{font:700 14px Lexend,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+.risebar .lvid button:hover{border-color:var(--cyan)}
+#rise .hero{background:linear-gradient(110deg,#2a1460,#1c1236 60%);border:1px solid var(--magenta);box-shadow:0 0 24px rgba(255,79,216,.18)}
+#rise .idrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+#rise .idrow code{font:700 34px "Chakra Petch",sans-serif;letter-spacing:4px;color:var(--yellow);background:#0b0618;border:1px solid var(--yellow);border-radius:12px;padding:2px 14px}
+#rise .copyId{font:700 15px Lexend,sans-serif;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
+#rise .copyId:hover{border-color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding-left:40px;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--magenta);color:#120a24;font:700 15px "Chakra Petch"}
+.actmap{display:flex;height:34px;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin:8px 0 4px}
+.actmap div{display:grid;place-items:center;font:700 13px "Chakra Petch";color:#120a24}
+.marks{position:relative;height:44px;font-size:12px;color:var(--muted)}
+.marks span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;line-height:1.25}
+.marks span::before{content:"";display:block;width:2px;height:8px;background:var(--yellow);margin:0 auto 3px}
+.marks i{font-style:normal}.marks .sh{display:none}
+@media(max-width:600px){.marks .lg{display:none}.marks .sh{display:inline}}
+.tips li{margin:6px 0}
+.tips b{color:var(--cyan)}
+.live{margin-top:14px;border:1px solid var(--yellow);box-shadow:0 0 22px rgba(255,216,74,.15)}
+.live .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.live .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:8px;vertical-align:middle;animation:pulse 1.6s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.live .dot{animation:none}}
+.live select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:14px}
+.live .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0b0618}
+.live iframe{display:block;width:100%;height:720px;border:0}
+@media(max-width:600px){.live iframe{height:520px}}
+.live .note{font-size:13px;color:var(--muted);margin:8px 0 0}
+
+/* ---- Quaver: Heron Edition overrides ---- */
+:root{ --bg:#0b1424; --panel:#13213a; --panel2:#1a2c4b; --line:#2c4a75; }
+body{background-image:radial-gradient(circle at 15% 0%,#173a66 0,transparent 45%),radial-gradient(circle at 100% 30%,#2a1460 0,transparent 40%)}
+nav{background:rgba(11,20,36,.92)}
+.btn{color:#0b1424} .num{color:var(--text)}
+.keys{display:flex;gap:6px}
+.key{width:38px;height:38px;border-radius:8px;display:grid;place-items:center;font:700 16px "Chakra Petch";border:1px solid var(--line);border-bottom-width:4px;color:var(--line);background:var(--panel)}
+.key.on{color:#0b1424;background:var(--cyan);border-color:#1fb3cc}
+.mapbox{display:flex;gap:24px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.mapbox .passv{color:var(--green)}
+.shotmock{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#07101d;padding:10px 12px;font-size:14px}
+.shotmock > div{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:4px 0}
+.sm-top{font-weight:700}
+.sm-grade{font:700 34px "Chakra Petch";color:var(--yellow);width:48px;text-align:center}
+.sm-acc{font:700 22px "Chakra Petch"}
+.sm-bot{color:var(--muted)}
+.p-studio{color:#0b1424;background:var(--cyan);border-color:var(--cyan)}
+.sm-tag{font-size:11px;font-weight:700;color:#0b1424;background:var(--green);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 54 54" aria-hidden="true">
+      <rect x="1" y="1" width="52" height="52" rx="12" fill="#14263f" stroke="#2c4a75" stroke-width="2"/>
+      <g fill="#2c4a75"><rect x="8" y="7" width="8" height="40" rx="2"/><rect x="18" y="7" width="8" height="40" rx="2"/><rect x="28" y="7" width="8" height="40" rx="2"/><rect x="38" y="7" width="8" height="40" rx="2"/></g>
+      <rect x="8" y="12" width="8" height="5" rx="2" fill="#3ee6ff"/>
+      <rect x="28" y="20" width="8" height="5" rx="2" fill="#ffd84a"/>
+      <rect x="18" y="28" width="8" height="5" rx="2" fill="#ff4fd8"/>
+      <rect x="38" y="16" width="8" height="5" rx="2" fill="#5dff9b"/>
+      <rect x="6" y="40" width="42" height="3" rx="1.5" fill="#f2eefc"/>
+    </svg>
+    <div>
+      <h1>Quaver: Heron Edition <span>Academy</span></h1>
+      <p class="tag">Train your hands one lane at a time, from 1K to 4K, before you build your own map. Mr. Nam's VGD, View Ridge Middle School.</p>
+    </div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#start">Start Here</a>
+  <a href="#day1">Tue: 1K</a>
+  <a href="#day2">Wed: 2K</a>
+  <a href="#day3">Thu: 3K</a>
+  <a href="#day4">Fri: 4K</a>
+  <a href="#challenges">Daily Challenges</a>
+  <a href="#turnin">How to Turn In</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="start">
+  <div class="grid g2">
+    <div class="panel">
+      <p class="big-rule">NO MODIFIERS. EVER.</p>
+      <ul class="rules">
+        <li>Always open the game with the <b>Quaver Heron Edition</b> icon on your desktop. It grabs new songs every time.</li>
+        <li>Use the <b>same laptop every class</b>. Your scores only save on that laptop.</li>
+        <li><b>No modifiers</b> on Academy maps: no Autoplay, no speed or rate changes. A screenshot with a modifier doesn't count.</li>
+        <li><b>Headphones on.</b> Thirty songs at once is a lot.</li>
+        <li>Your fingers stay on <kbd>A</kbd> <kbd>S</kbd> <kbd>K</kbd> <kbd>L</kbd> all week, even on days you don't use every lane.</li>
+      </ul>
+      <div class="row">
+        <a class="btn y" id="launcherLink" href="#" download>⬇ Download the launcher</a>
+        <a class="btn ghost" href="#turnin">How to turn in</a>
+      </div>
+      <p class="pts" style="font-size:13px;margin:10px 0 0">First time? Download it, open it from Downloads, and if Windows says "Windows protected your PC," click <b>More info</b>, then <b>Run anyway</b>. After that, use the desktop icon.</p>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:20px;margin-bottom:8px">How the Academy works</h3>
+      <p style="margin:0 0 8px">Each day adds one lane. Find the day's Academy maps, play them until you pass, screenshot your results, and turn it in. Then finish with a quick <b style="color:var(--cyan)">Studio</b> card, where you build a few bars of the same pattern in the editor.</p>
+      <p style="margin:0 0 8px"><span class="pill p-req">Required</span>You need these to rank up.<br><span class="pill p-opt">Bonus</span>Optional, but worth <b>2x points</b>.</p>
+      <p style="margin:0 0 8px"><span class="pill p-tiny">Tiny</span>under 10 min &nbsp; <span class="pill p-short">Short</span>10 to 20 min</p>
+      <p style="margin:0 0 8px"><b>To find Academy maps:</b> on the song screen, type <b style="color:var(--cyan)">Academy</b> in the search bar.</p>
+      <p style="margin:0">Finish every Required card to earn your <b style="color:var(--yellow)">Mapper License</b>. That's your ticket into the editor to build your own map.</p>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="prog">
+      <div><div class="rank" id="rankName">Unranked</div><div class="pts" id="ptsLine">0 points</div></div>
+      <div class="bar" aria-label="Required progress"><i id="barFill"></i></div>
+      <div class="pts" id="reqLine">0 / 0 required</div>
+    </div>
+    <div class="ranks" id="rankRow"></div>
+    <div class="me" id="meBox"></div>
+    <p class="pts" style="margin:10px 0 0;font-size:13px">Pick your name once. Exercises you turn in check off on their own after Mr. Nam checks them (give it a minute). Mr. Nam's turn-in sheet is the official record.</p>
+  </div>
+</section>
+
+<section id="exercises" style="padding-top:4px"></section>
+
+<section id="challenges">
+  <h2>Daily Challenges</h2>
+  <p style="margin:0 0 14px;color:var(--muted)">New challenges every school day. Passed today's maps early? Grab one. Each challenge can be done once per day. Turn it in with the title <b style="color:var(--text)">"Quaver Challenge: Easy/Medium/Hard #"</b>. Same rule as always: no modifiers.</p>
+  <div class="grid g3" id="chGrid"></div>
+  <p class="pts" id="chDate" style="margin:10px 0 0;font-size:13px"></p>
+</section>
+
+<section id="turnin">
+  <h2>How to Turn In</h2>
+  <div class="grid g2">
+    <div class="panel">
+      <h3 style="font-size:19px;margin-bottom:8px">1. Screenshot your results</h3>
+      <ul class="how">
+        <li>When the song ends, the <b>results screen</b> pops up. Stop there.</li>
+        <li>Press <kbd>Win</kbd> + <kbd>Shift</kbd> + <kbd>S</kbd> and drag a box around the <b>whole results screen</b>.</li>
+        <li>Your screenshot must show <b>the map name</b>, <b>your accuracy %</b>, and <b>no modifiers</b>. Accuracy only is not enough.</li>
+        <li>Screenshots save to <b>Pictures → Screenshots</b>.</li>
+      </ul>
+      <div class="shotmock" aria-hidden="true">
+        <div class="sm-top"><span class="sm-tag">✓ map name</span>Academy 1K-1: First Taps</div>
+        <div class="sm-mid"><div class="sm-grade">S</div><div><div class="sm-acc">93.41%</div><span class="sm-tag">✓ accuracy</span></div></div>
+        <div class="sm-bot"><span class="sm-tag">✓ no modifiers</span>Modifiers: None</div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 style="font-size:19px;margin-bottom:8px">2. Send it in</h3>
+      <ol class="how">
+        <li>Click <b>Turn In</b> on the exercise card (or the button below).</li>
+        <li>Pick the exercise name from the list.</li>
+        <li>Upload your results screenshot.</li>
+      </ol>
+      <div class="row"><a class="btn m turnin-any" href="#" target="_blank" rel="noopener">Open the Turn-In Form</a></div>
+      <p class="pts" style="font-size:13px;margin:10px 0 0">Didn't pass yet? That's normal. Play it again and turn in your best run. Only passing runs count, so you only need to turn in once.</p>
+      <p class="pts" style="font-size:13px;margin:6px 0 0">Mr. Nam spot-checks screenshots. Fake runs get pulled.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>Quaver: Heron Edition Academy · Quaver is made by the Quaver team (quavergame.com). Classroom build shared by Quaver developer Adri. Exercise format inspired by the GD Creator School community.</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =========================================================
+   MR. NAM: SETTINGS
+   ========================================================= */
+// Same turn-in form as Heron Dashers Academy. Add the Quaver exercise names
+// (the "name" of each exercise below) to the form's exercise dropdown.
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSegB54pz7rhdrsr_GSi60gcoVFutZPNk1GTCmmfK-Yz2IqhgQ/viewform";
+const FORM_ENTRY_EXERCISE = ""; // e.g. "123456789" to pre-fill the exercise name
+/* Auto-sync: same published CSVs as Heron Dashers Academy */
+const BOARD_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDMSSHjDBlXZVB_VZZnTDsyHV_bXrrNF_lRFUx6bAMG124e865k5cl-ABfSGvgobZkmr0QC2-/pub?gid=1334353452&single=true&output=csv";
+const ROSTER_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTjfPbHDMSSHjDBlXZVB_VZZnTDsyHV_bXrrNF_lRFUx6bAMG124e865k5cl-ABfSGvgobZkmr0QC2-/pub?gid=1885056124&single=true&output=csv";
+const SYNC_SECONDS = 60;
+// The launcher students download (put the .bat in this quaver/ folder)
+const LAUNCHER_FILE = "Play_QuaverHeronEdition.bat";
+const PASS = 85; // default accuracy needed to pass
+
+/* ---------- Days ---------- */
+const DAYS = [
+ { id:"day1", rank:"1K", title:"Tuesday: 1K", sub:"One lane. Just you and the beat.", cls:"rookie", keys:"K" },
+ { id:"day2", rank:"2K", title:"Wednesday: 2K", sub:"One finger per hand.", cls:"builder", keys:"SK" },
+ { id:"day3", rank:"3K", title:"Thursday: 3K", sub:"Your right hand learns to roll.", cls:"designer", keys:"SKL" },
+ { id:"day4", rank:"4K", title:"Friday: 4K", sub:"Full layout. Time for revenge.", cls:"boss", keys:"ASKL" },
+];
+
+/* ---------- Exercises ----------
+   map  = the exact song title students search for in Quaver
+   pass = accuracy % needed (defaults to PASS)                       */
+const EX = [
+{ id:"1A", day:"day1", name:"1K: First Taps", req:true, size:"Tiny", pts:50,
+  map:"Academy 1K-1: First Taps",
+  intro:"Every note lands right on the beat. Your only job is timing.",
+  steps:[
+   "Put your right index finger on <kbd>K</kbd>. Rest your other fingers on <kbd>A</kbd> <kbd>S</kbd> <kbd>L</kbd> anyway.",
+   "Search <b>Academy</b> and pick <b>1K-1: First Taps</b>.",
+   "Before you play, tap along on your desk with the music for a few beats.",
+   "Play it. Watch the judgment word that pops up: <b>Marvelous</b> and <b>Perfect</b> mean you nailed it.",
+  ],
+  hint:"Hitting too early? You're probably watching the top of the screen. Watch the receptor line at the bottom and tap when the note touches it." },
+
+{ id:"1B", day:"day1", name:"1K: Breathe", req:true, size:"Tiny", pts:50,
+  map:"Academy 1K-2: Breathe", readFirst:"1K: First Taps",
+  intro:"Now there are gaps. Rests are part of the rhythm too.",
+  steps:[
+   "Pick <b>1K-2: Breathe</b>.",
+   "Some beats have notes, some don't. Don't tap on the empty ones!",
+   "Keep the beat going in your head (or nod your head) during the rests.",
+  ],
+  hint:"Count out loud quietly: 1, 2, 3, 4. Rests are just numbers you don't tap on." },
+
+{ id:"1S", day:"day1", name:"1K Studio", req:true, size:"Tiny", pts:50, studio:true,
+  map:"Academy Studio 1K: Your First Notes", goal:"8 notes on K, all on beat lines", readFirst:"1K: First Taps",
+  intro:"Time to build instead of play. This map has music and only one note. You add the rest.",
+  steps:[
+   "Search <b>Academy Studio</b>, pick <b>Studio 1K: Your First Notes</b>, and open it in the <b>Editor</b>.",
+   "Find the starter note in the K lane. That's your first note.",
+   "Add <b>7 more notes</b> in the K lane, each one right on a <b>white beat line</b>. Notes between the lines are off the beat.",
+   "<b>Save</b>, then <b>play-test</b> it. Does every note land on a sound?",
+  ],
+  submit:"a screenshot of the <b>editor</b> showing your 8 notes",
+  hint:"Can't find the beat lines? Zoom in on the timeline. Placing a note off the line by accident? Undo with Ctrl + Z and try again." },
+
+
+{ id:"1C", day:"day1", name:"1K: Hold It", req:false, size:"Tiny", pts:50, pass:80,
+  map:"Academy 1K-3: Hold It",
+  intro:"Long notes! Press when the head hits the line, hold, and let go when the tail ends.",
+  steps:[
+   "Pick <b>1K-3: Hold It</b>.",
+   "Hold the key for the whole long note. Letting go early breaks your combo.",
+   "Let go right when the tail ends. Late releases cost accuracy too.",
+  ],
+  hint:"Long notes usually match a sound that lasts, like a sung note or a held synth. Listen for it." },
+
+{ id:"2A", day:"day2", name:"2K: Ping Pong", req:true, size:"Tiny", pts:75,
+  map:"Academy 2K-1: Ping Pong",
+  intro:"Left, right, left, right. Your hands take turns.",
+  steps:[
+   "Left index on <kbd>S</kbd>, right index on <kbd>K</kbd>.",
+   "Pick <b>2K-1: Ping Pong</b>.",
+   "Most notes switch hands. Stay relaxed and let them bounce back and forth.",
+  ],
+  hint:"Tense hands miss. Shake them out, then rest your fingers lightly on the keys before the song starts." },
+
+{ id:"2B", day:"day2", name:"2K: Double Up", req:true, size:"Short", pts:100,
+  map:"Academy 2K-2: Double Up", readFirst:"2K: Ping Pong",
+  intro:"Two new moves: <b>jumps</b> (both keys at the same time) and <b>jacks</b> (the same key twice in a row).",
+  steps:[
+   "Pick <b>2K-2: Double Up</b>.",
+   "When two notes are side by side, press <kbd>S</kbd> and <kbd>K</kbd> together.",
+   "When notes stack in one lane, tap the same key again. Don't switch hands!",
+  ],
+  hint:"Jumps feel like a clap. Jacks feel like a drum hit. Try each one on your desk before you play." },
+
+{ id:"2S", day:"day2", name:"2K Studio", req:true, size:"Short", pts:75, studio:true,
+  map:"Academy Studio 2K: Your Ping Pong", goal:"4 bars of Ping Pong on S and K, plus 1 jump", readFirst:"2K: Ping Pong",
+  intro:"Build what you just played. One bar is 4 beats, so 4 bars is 16 beat lines.",
+  steps:[
+   "Open <b>Studio 2K: Your Ping Pong</b> in the <b>Editor</b>.",
+   "Starting at the starter note, alternate S and K on every beat line for <b>4 bars</b>.",
+   "Add <b>one jump</b> (S and K at the same time) somewhere in your 4 bars.",
+   "<b>Save</b>, then <b>play-test</b> it. Can you pass your own map?",
+  ],
+  submit:"a screenshot of the <b>editor</b> showing your 4 bars",
+  hint:"Put the jump on the first beat of a bar. It sounds like a big hit when the music starts a new bar." },
+
+
+{ id:"2C", day:"day2", name:"2K: Faster Feathers", req:false, size:"Short", pts:75, pass:80,
+  map:"Academy 2K-3: Faster Feathers",
+  intro:"Same moves, faster song. Can your hands keep up?",
+  steps:[
+   "Pick <b>2K-3: Faster Feathers</b>.",
+   "Missed a few in a row? Don't panic. Find the beat again and jump back in.",
+  ],
+  hint:"Notes too squished together? Turn up your scroll speed in Options. That spreads them out. Scroll speed is allowed, rate changes are not." },
+
+{ id:"3A", day:"day3", name:"3K: Right Hand Roll", req:true, size:"Tiny", pts:75,
+  map:"Academy 3K-1: Right Hand Roll",
+  intro:"Your right middle finger joins in on <kbd>L</kbd>. Now your right hand plays two lanes.",
+  steps:[
+   "Left index on <kbd>S</kbd>. Right index on <kbd>K</kbd>, right middle on <kbd>L</kbd>.",
+   "Pick <b>3K-1: Right Hand Roll</b>.",
+   "Fast <kbd>K</kbd> <kbd>L</kbd> <kbd>K</kbd> <kbd>L</kbd> patterns are called <b>trills</b>. Roll your fingers like you're drumming on a table.",
+  ],
+  hint:"Middle finger feels slow? That's normal. It gets faster every day you practice." },
+
+{ id:"3B", day:"day3", name:"3K: Stairway", req:true, size:"Short", pts:100,
+  map:"Academy 3K-2: Stairway", readFirst:"3K: Right Hand Roll",
+  intro:"Notes that climb across lanes are called <b>stairs</b>.",
+  steps:[
+   "Pick <b>3K-2: Stairway</b>.",
+   "<kbd>S</kbd> → <kbd>K</kbd> → <kbd>L</kbd> goes up the stairs. <kbd>L</kbd> → <kbd>K</kbd> → <kbd>S</kbd> comes back down.",
+   "Read the shape, not each note. Your eyes should see a staircase coming.",
+  ],
+  hint:"Watch the full stair shape coming down, then play it like one move instead of three separate notes." },
+
+{ id:"3S", day:"day3", name:"3K Studio", req:true, size:"Short", pts:75, studio:true,
+  map:"Academy Studio 3K: Your Stairway", goal:"1 stair up + 1 stair down on S K L", readFirst:"3K: Stairway",
+  intro:"Stairs are the first pattern every mapper learns. Now you build one.",
+  steps:[
+   "Open <b>Studio 3K: Your Stairway</b> in the <b>Editor</b>.",
+   "Build a stair <b>up</b>: S → K → L on three beat lines in a row.",
+   "Then build a stair <b>down</b>: L → K → S.",
+   "Fill out the rest of <b>4 bars</b> however you want, using S, K and L only.",
+   "<b>Save</b>, then <b>play-test</b> it. Have a neighbor try it too.",
+  ],
+  submit:"a screenshot of the <b>editor</b> showing your stairs",
+  hint:"Stairs on every half beat feel fast. Stairs on every beat feel smooth. Try both and keep the one you like." },
+
+
+{ id:"3C", day:"day3", name:"3K: Chord Stack", req:false, size:"Short", pts:75, pass:80,
+  map:"Academy 3K-3: Chord Stack",
+  intro:"Chords are 2 or 3 notes at the same time. This one mixes everything from this week.",
+  steps:[
+   "Pick <b>3K-3: Chord Stack</b>.",
+   "Three notes in a row across the screen? Press all three at once.",
+  ],
+  hint:"Chords throw you off the beat. Hit the chord, then reset your hand right away for the next note." },
+
+{ id:"4A", day:"day4", name:"4K: Full Flock", req:true, size:"Tiny", pts:100,
+  map:"Academy 4K-1: Full Flock",
+  intro:"Your left middle finger joins on <kbd>A</kbd>. All four lanes, slow song, nothing tricky.",
+  steps:[
+   "Left middle on <kbd>A</kbd>, left index on <kbd>S</kbd>, right index on <kbd>K</kbd>, right middle on <kbd>L</kbd>.",
+   "Pick <b>4K-1: Full Flock</b>.",
+   "Every move you learned this week shows up again: taps, holds, jumps, trills, stairs.",
+  ],
+  hint:"Left hand and right hand are mirrors. Whatever your right hand learned on Thursday, your left hand can do too." },
+
+{ id:"4B", day:"day4", name:"4K: Heron Steps", req:true, size:"Short", pts:150,
+  map:"Academy 4K-2: Heron Steps", readFirst:"4K: Full Flock",
+  intro:"Four-lane stairs and jumps. This is real Quaver now.",
+  steps:[
+   "Pick <b>4K-2: Heron Steps</b>.",
+   "Full stairs go <kbd>A</kbd> <kbd>S</kbd> <kbd>K</kbd> <kbd>L</kbd> and back.",
+   "Watch for jumps that use one finger from each hand, like <kbd>A</kbd>+<kbd>L</kbd> or <kbd>S</kbd>+<kbd>K</kbd>.",
+  ],
+  hint:"Stuck under 85%? Go back and replay 3K: Stairway once. Then come back to this one." },
+
+{ id:"4C", day:"day4", name:"4K: Revenge Run", req:false, size:"Short", pts:150, pass:0, boss:true,
+  map:"Monday's 4K tryout song",
+  intro:"Remember Monday's 4K map? The one that destroyed everybody? Go get it back.",
+  steps:[
+   "Find the 4K song from Monday's tryout.",
+   "Play it again. To pass, you just need to <b>beat your Monday accuracy</b>.",
+   "In the turn-in form, type your Monday accuracy too.",
+  ],
+  submit:"your results screenshot, plus your Monday accuracy",
+  hint:"Look how far you came in four days. Seriously, this is the same game you played on Monday." },
+];
+
+const CH = {
+ easy:[
+  "Get an S rank or better on any 1K Academy map.",
+  "Play a 2K map with your eyes closed for the first 8 notes. Then open them and finish it.",
+  "Get 50 Marvelous judgments in one song.",
+  "Play any Academy map and get a combo of 50 or more.",
+  "Beat your best accuracy on yesterday's Academy map.",
+  "Play 3 different Academy maps in a row without leaving your chair. Turn in all 3.",
+ ],
+ med:[
+  "Full combo (zero misses) any 2K Academy map.",
+  "Get 95% or better on a 1K Academy map.",
+  "Get a combo of 100 or more on any 3K or 4K map.",
+  "Pass any non-Academy map with a difficulty rating under 3 at 80% or better.",
+  "Teach a classmate today's map. Turn in BOTH of your screenshots.",
+  "Get 90% or better on today's Bonus map.",
+ ],
+ hard:[
+  "Full combo any 3K Academy map.",
+  "Get 95% or better on 4K: Full Flock.",
+  "Get 90% or better on any 4K map that isn't from the Academy.",
+  "Get zero Misses AND zero Okays on any Academy map.",
+  "Get an SS rank on any Academy map.",
+ ]
+};
+
+/* ---------- Saved progress ---------- */
+const store = {
+  get(){ try{ return JSON.parse(localStorage.getItem("qha-done")||"{}"); }catch(e){ return {}; } },
+  set(v){ try{ localStorage.setItem("qha-done", JSON.stringify(v)); }catch(e){} }
+};
+let done = store.get();
+const meStore = {
+  get(){ try{ return JSON.parse(localStorage.getItem("hda-me")||"null"); }catch(e){ return null; } },
+  set(v){ try{ v?localStorage.setItem("hda-me", JSON.stringify(v)):localStorage.removeItem("hda-me"); }catch(e){} }
+};
+let me = meStore.get();
+let official = {}, needsWork = {}, ROSTER = [], syncState = "";
+function isDone(id){ return !!(done[id] || official[id]); }
+const passOf = e => (e.pass===undefined ? PASS : e.pass);
+const ptsOf = e => (e.req ? e.pts : e.pts*2);
+
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(f); f=""; }
+    else if(c==='\n'){ row.push(f); rows.push(row); row=[]; f=""; }
+    else if(c!=='\r') f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>x.trim()!==""));
+}
+async function getCSV(url){
+  const r = await fetch(url+"&t="+Date.now(), {cache:"no-store"});
+  if(!r.ok) throw new Error("fetch "+r.status);
+  return parseCSV(await r.text());
+}
+const norm = v => String(v||"").trim().toLowerCase();
+
+async function loadRoster(){
+  try{
+    const rows = await getCSV(ROSTER_CSV_URL);
+    ROSTER = rows.slice(1).map(r=>({name:(r[0]||"").trim(), period:String(r[1]||"").trim()})).filter(d=>d.name);
+  }catch(e){ ROSTER = []; }
+  renderMe();
+}
+
+async function sync(){
+  if(!me){ official={}; needsWork={}; return; }
+  try{
+    const rows = await getCSV(BOARD_CSV_URL);
+    const h = rows[0].map(norm);
+    const iN=h.indexOf("name"), iP=h.indexOf("period"), iE=h.indexOf("exercise"), iS=h.indexOf("status");
+    const o={}, nw={};
+    rows.slice(1).forEach(r=>{
+      if(norm(r[iN])!==norm(me.name) || String(r[iP]).trim()!==String(me.period)) return;
+      const ex = EX.find(e=>norm(e.name)===norm(r[iE]));
+      if(!ex) return;
+      const st = norm(r[iS]);
+      if(st==="pass") o[ex.id]=true;
+      else if(st==="needs work") nw[ex.id]=true;
+    });
+    Object.keys(o).forEach(k=>delete nw[k]);
+    const changed = JSON.stringify(o)!==JSON.stringify(official) || JSON.stringify(nw)!==JSON.stringify(needsWork);
+    const newOnes = Object.keys(o).filter(k=>!official[k] && syncState==="ok");
+    official=o; needsWork=nw; syncState="ok";
+    if(changed) rerender();
+    renderMe();
+    if(newOnes.length) toast("Turn-in counted! +"+newOnes.map(k=>ptsOf(EX.find(x=>x.id===k))).reduce((a,b)=>a+b,0)+" points");
+  }catch(e){ syncState="err"; renderMe(); }
+}
+
+function renderMe(){
+  const box = document.getElementById("meBox"); if(!box) return;
+  if(me){
+    const n = Object.keys(official).length;
+    const st = syncState==="ok" ? `${n} Academy turn-in${n===1?"":"s"} found` : syncState==="err" ? "Can't reach the turn-in sheet right now" : "Checking turn-ins...";
+    box.innerHTML = `Heron: <b>${me.name}</b> · Period ${me.period} · <span class="pts" style="font-size:14px">${st}</span> · <a href="#" id="meChange">Not you?</a>`;
+    document.getElementById("meChange").onclick = ev=>{ ev.preventDefault(); me=null; meStore.set(null); official={}; needsWork={}; syncState=""; rerender(); renderMe(); };
+    return;
+  }
+  const per = box.dataset.per || "";
+  const names = ROSTER.filter(d=>d.period===per).map(d=>d.name).sort();
+  box.innerHTML = `<b>Who are you?</b>
+    <select id="mePer"><option value="">Period</option>${["1","2","3","4"].map(p=>`<option value="${p}" ${p===per?"selected":""}>Period ${p}</option>`).join("")}</select>
+    <select id="meName" ${per?"":"disabled"}><option value="">${ROSTER.length?"Your name":"Loading..."}</option>${names.map(n=>`<option>${n}</option>`).join("")}</select>
+    <button class="btn y" id="meSave" style="padding:6px 12px">Save</button>`;
+  document.getElementById("mePer").onchange = ev=>{ box.dataset.per = ev.target.value; renderMe(); };
+  document.getElementById("meSave").onclick = ()=>{
+    const p=document.getElementById("mePer").value, n=document.getElementById("meName").value;
+    if(!p||!n){ toast("Pick your period and name first."); return; }
+    me={name:n, period:p}; meStore.set(me); syncState=""; renderMe(); sync();
+  };
+}
+
+function rerender(){
+  const open=[...document.querySelectorAll("details.ex[open]")].map(d=>d.id);
+  render(); open.forEach(i=>{const d=document.getElementById(i); if(d) d.open=true;});
+}
+
+function formLink(exName){
+  if(!FORM_URL || FORM_URL.startsWith("PASTE")) return null;
+  if(FORM_ENTRY_EXERCISE && exName){
+    const base = FORM_URL.split("?")[0].replace(/\/(edit|viewform).*$/,"/viewform");
+    return `${base}?usp=pp_url&entry.${FORM_ENTRY_EXERCISE}=${encodeURIComponent(exName)}`;
+  }
+  return FORM_URL;
+}
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); }
+
+/* Keyboard strip: shows which lanes are live today */
+function keysHTML(active){
+  return `<div class="keys" aria-label="Keys used: ${active.split("").join(", ")}">${"ASKL".split("").map(k=>
+    `<span class="key ${active.includes(k)?"on":""}">${k}</span>`).join("")}</div>`;
+}
+
+function card(e){
+  const day = DAYS.find(d=>d.id===e.day);
+  const cls = e.boss ? "boss" : day.cls;
+  const label = (e.studio?`<span class="pill p-studio">🎛 Studio</span>`:"") + (e.req ? `<span class="pill p-req">Required</span>` : `<span class="pill p-opt">Bonus · 2x</span>`);
+  const pts = ptsOf(e);
+  const passTxt = e.goal ? e.goal : passOf(e) ? `${passOf(e)}% accuracy` : "beat your Monday score";
+  let b = `<p class="meta">${e.readFirst?`<b>Do first:</b> ${e.readFirst} · `:""}<b>Size:</b> ${e.size} (${e.size==="Tiny"?"under 10 min":"10 to 20 min"}) · <b>Points:</b> ${pts}</p>`;
+  b += `<div class="mapbox"><div><div class="lbl" style="margin:0 0 2px">MAP</div><b>${e.map}</b></div><div><div class="lbl" style="margin:0 0 2px">${e.studio?"TO FINISH":"TO PASS"}</div><b class="passv">${passTxt}</b></div></div>`;
+  b += `<div class="lbl">INSTRUCTIONS</div>`;
+  if(e.intro) b += `<p style="margin:0 0 8px">${e.intro}</p>`;
+  b += `<ol>${e.steps.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+  b += `<div class="submit">${e.studio?"When you finish":"When you pass"}, turn in ${e.submit||"your <b>results screenshot</b>"}. Title it <b>"${e.name}"</b>.</div>`;
+  if(e.hint) b += `<details class="hint"><summary>Struggling? Open a hint.</summary><p>${e.hint}</p></details>`;
+  const statusBit = official[e.id] ? `<span class="pill p-ok">✓ Turned in and counted</span>`
+    : `${needsWork[e.id]?`<span class="pill p-nw">Needs work: play it again and turn in a new screenshot</span>`:""}<button class="btn ghost" data-done="${e.id}">${done[e.id]?"✓ Done (undo)":"Mark as done"}</button>`;
+  b += `<div class="row"><a class="btn m" data-turnin="${e.name}" href="#" target="_blank" rel="noopener">Turn In</a>${statusBit}</div>`;
+  return `<details class="ex ${cls} ${isDone(e.id)?"done":""}" id="ex-${e.id}">
+    <summary><div class="num">${isDone(e.id)?"✓":e.id}</div>
+      <div class="t"><h4>${e.name}</h4>${label}<span class="pill ${e.size==="Tiny"?"p-tiny":"p-short"}">${e.size}</span><span class="pill p-pts">${pts} pts</span></div>
+      <span class="chev">▶</span></summary>
+    <div class="body">${b}</div></details>`;
+}
+
+function render(){
+  const host = document.getElementById("exercises");
+  host.innerHTML = DAYS.map(d=>{
+    const list = EX.filter(e=>e.day===d.id);
+    return `<div id="${d.id}"><div class="day"><div><h3>${d.title}</h3><div class="sub">${d.sub}</div></div>
+      ${keysHTML(d.keys)}</div>
+      <div class="grid">${list.map(card).join("")}</div>
+      <p class="sub" style="margin:8px 0 0">Pass the required ones to rank up to <b style="color:var(--yellow)">${d.rank}</b>.</p></div>`;
+  }).join("");
+  wire(); progress();
+}
+
+function wire(){
+  document.querySelectorAll("[data-done]").forEach(btn=>btn.onclick=()=>{
+    const id=btn.dataset.done; done[id]=!done[id]; if(!done[id]) delete done[id];
+    store.set(done);
+    rerender();
+    if(done[id]) toast("Nice! Don't forget to turn it in.");
+  });
+  document.querySelectorAll("[data-turnin], .turnin-any").forEach(a=>a.onclick=(ev)=>{
+    const link=formLink(a.dataset.turnin);
+    if(!link){ ev.preventDefault(); toast("Turn-in form coming soon. Ask Mr. Nam!"); return; }
+    a.href=link;
+  });
+}
+
+function progress(){
+  const req=EX.filter(e=>e.req), got=req.filter(e=>isDone(e.id));
+  const pts=EX.filter(e=>isDone(e.id)).reduce((s,e)=>s+ptsOf(e),0);
+  let rank="Unranked";
+  for(const d of DAYS){ if(EX.filter(e=>e.req&&e.day===d.id).every(e=>isDone(e.id))) rank=d.rank; else break; }
+  const licensed = req.every(e=>isDone(e.id));
+  document.getElementById("rankName").textContent = licensed ? "Licensed Heron Mapper" : (rank==="Unranked"?rank:rank+" Cleared");
+  document.getElementById("ptsLine").textContent = pts+" points";
+  document.getElementById("reqLine").textContent = `${got.length} / ${req.length} required`;
+  document.getElementById("barFill").style.width = (got.length/req.length*100)+"%";
+  const names=DAYS.map(d=>d.rank);
+  const reached = licensed?names.length+1:names.indexOf(rank)+1;
+  document.getElementById("rankRow").innerHTML = [...names,"Mapper License"].map((n,i)=>`<span class="rk ${i<reached?"on":""}">${i<reached?"★":"☆"} ${n}</span>`).join("");
+}
+
+function challenges(){
+  const now=new Date();
+  const dayNum=Math.floor((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+  const pick=arr=>((dayNum%arr.length)+arr.length)%arr.length;
+  const e=pick(CH.easy), m=pick(CH.med), h=pick(CH.hard);
+  document.getElementById("chGrid").innerHTML=`
+   <div class="ch easy"><h4>Easy #${e+1}</h4><p>${CH.easy[e]}</p><div class="pp">75 points</div></div>
+   <div class="ch med"><h4>Medium #${m+1}</h4><p>${CH.med[m]}</p><div class="pp">150 points</div></div>
+   <div class="ch hard"><h4>Hard #${h+1}</h4><p>${CH.hard[h]}</p><div class="pp">300 points</div></div>`;
+  document.getElementById("chDate").textContent="Challenges for "+now.toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"})+". New ones tomorrow.";
+}
+
+document.getElementById("launcherLink").href = LAUNCHER_FILE;
+document.getElementById("launcherLink").setAttribute("download", LAUNCHER_FILE);
+render(); challenges(); renderMe(); loadRoster(); sync(); setInterval(sync, SYNC_SECONDS*1000);
+</script>
+</body>
+</html>
